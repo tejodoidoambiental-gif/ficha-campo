@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha de Campo – Ramal Cariri</title>
+<meta name="theme-color" content="#1e4e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ficha de Campo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: ferramenta de campo, direta e legível ao sol
+   IDEA: a ficha de prancheta em papel, virada formulário de celular
+   PICTURE: o próprio formulário, com seções numeradas como no papel
+   COLOUR/TYPE: azul da ficha #1e4e8c, verde ambiental, vermelho só para não conformidade; fonte do sistema
+   LAYOUT: uma coluna, barra de abas embaixo, botão Salvar sempre à mão */
+:root{--azul:#1e4e8c;--azul2:#e8eef7;--verde:#2e7d4f;--verde2:#e3f1e8;--verm:#b42318;--verm2:#fde7e5;--tinta:#18212c;--cinza:#667085;--linha:#d6dbe3;--fundo:#f3f5f8;--card:#fff;--lar:#c2410c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.oculto{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--linha);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+.topo .lc{height:34px;width:auto}
+.topo .tt{flex:1;line-height:1.15}
+.topo .tt b{display:block;font-size:15px;color:var(--azul)}
+.topo .tt span{font-size:12.5px;color:var(--cinza)}
+.topo .lp{height:36px;width:auto}
+.estado{display:flex;gap:8px;align-items:center;padding:6px 14px;font-size:13px;background:var(--azul2);color:var(--azul)}
+.estado .pt{width:9px;height:9px;border-radius:50%;background:var(--verde);flex:none}
+.estado.off{background:#fff4e5;color:#8a4b00}.estado.off .pt{background:#d97706}
+.estado .sp{flex:1}
+.estado button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:6px 0;cursor:pointer}
+
+main{max-width:720px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+h2{font-size:22px;margin:6px 4px 12px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card>h3{margin:0;padding:10px 14px;font-size:14px;letter-spacing:.2px;background:var(--azul);color:#fff}
+.card.amb>h3{background:var(--verde)}
+.card .in{padding:12px 14px}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grade .t{grid-column:1/-1}
+label.f{display:block;font-size:13px;font-weight:600;color:#344054}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;font-size:16px;border:1px solid #c5ccd6;border-radius:9px;background:#fff;min-height:46px}
+label.f textarea{min-height:110px;resize:vertical}
+label.f .aux{font-weight:400;color:var(--cinza)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc0ef;outline-offset:1px}
+.ob{color:var(--verm)}
+.dica{font-size:13px;color:var(--cinza);margin:2px 0 8px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #c5ccd6;background:#fff;border-radius:999px;padding:9px 13px;font-size:14.5px;min-height:42px;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.seg{display:flex;border:1px solid #c5ccd6;border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:10px 6px;min-height:44px;font-size:14.5px;cursor:pointer;border-left:1px solid #c5ccd6}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--azul);color:#fff;font-weight:600}
+.outro{margin-top:10px}
+
+/* aspectos */
+.asp{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid #edf0f4}
+.asp:first-child{border-top:0;padding-top:0}
+.asp .n{font-size:15px}
+.asp .seg button[aria-pressed=true]{background:var(--verde)}
+.asp.nc .n{color:var(--verm);font-weight:600}
+.asp.nc .seg button[aria-pressed=true]{background:var(--verm)}
+.asp.falta .n::after{content:" (responder)";color:#b54708;font-size:13px;font-weight:400}
+@media(max-width:520px){.asp{grid-template-columns:1fr}.grade{grid-template-columns:1fr}}
+
+/* fotos */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.fotos figure{margin:0;position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#e5e7eb}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.btfoto{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #9aa6b5;border-radius:10px;padding:14px;min-height:52px;color:var(--azul);font-weight:600;cursor:pointer;background:#fafbfd}
+.btfoto input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* botões */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer;background:var(--azul);color:#fff}
+.bt.sec{background:#fff;color:var(--azul);border:1px solid #b8c6dc}
+.bt.verde{background:var(--verde)}
+.bt.larg{width:100%}
+.bt:disabled{opacity:.55;cursor:default}
+.barra-salvar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:10px;padding:10px 0}
+.barra-salvar .bt{flex:1;box-shadow:0 6px 18px rgba(16,24,40,.18)}
+
+/* abas */
+nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+nav.abas button{flex:1;border:0;background:none;padding:9px 4px 10px;min-height:62px;font-size:12.5px;color:var(--cinza);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.abas svg{width:24px;height:24px}
+nav.abas button[aria-current=page]{color:var(--azul);font-weight:700}
+nav.abas .bd{position:absolute;margin-left:22px;margin-top:-4px;background:#d97706;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;font-weight:700}
+nav.abas button{position:relative}
+
+/* login */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,#fff 0,#fff 45%,var(--azul2) 100%)}
+.login .logos{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.login .logos img:first-child{height:64px}.login .logos img:last-child{height:70px}
+.login h1{font-size:24px;line-height:1.15;text-align:center;color:var(--azul);margin:6px 0 2px}
+.login p{color:var(--cinza);margin:0 0 20px;text-align:center}
+.login form{width:100%;max-width:360px;display:grid;gap:12px}
+.erro{color:var(--verm);font-size:14px;min-height:20px;text-align:center}
+
+/* lista de fichas */
+.ficha{background:var(--card);border:1px solid var(--linha);border-radius:12px;margin-bottom:10px}
+.ficha summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 14px;cursor:pointer}
+.ficha summary::-webkit-details-marker{display:none}
+.ficha .d{font-weight:700}
+.ficha .l{font-size:14px;color:var(--cinza)}
+.tag{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.ok{background:var(--verde2);color:var(--verde)}
+.tag.nc{background:var(--verm2);color:var(--verm)}
+.tag.pend{background:#fff4e5;color:#8a4b00}
+.ficha .det{padding:0 14px 14px;font-size:14.5px}
+.ficha .det dl{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 10px;margin:0}
+.ficha .det dt{color:var(--cinza)}
+.ficha .det dd{margin:0;overflow-wrap:anywhere}
+.ficha .det a{color:var(--azul)}
+.vazio{text-align:center;color:var(--cinza);padding:30px 10px}
+
+/* resumo */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:clamp(24px,7vw,32px);line-height:1.1}
+.kpi span{font-size:13px;color:var(--cinza)}
+.kpi.r b{color:var(--verm)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:8px 6px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--cinza);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.ncv{color:var(--verm);font-weight:700}
+.barra{height:8px;border-radius:4px;background:#edf0f4;margin-top:5px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verm)}
+.filtro{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.filtro label.f{flex:1 1 140px}
+
+/* diálogo */
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.dlg .cx{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px;margin-bottom:env(safe-area-inset-bottom)}
+.dlg h4{margin:0 0 6px;font-size:18px}
+.dlg p{margin:0 0 14px;color:#344054}
+.dlg .acoes{display:flex;gap:10px}.dlg .acoes .bt{flex:1}
+.aviso{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:60;background:#1d2939;color:#fff;border-radius:10px;padding:11px 16px;font-size:14.5px;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="telaLogin" class="login oculto">
+  <div class="logos"><img src="logo-consorcio.png" alt="Consórcio de Obras Transparaíba"><img src="logo-pd.png" alt="Paulo Dália Consultoria e Projetos"></div>
+  <h1>Ficha de Campo<br>Equipe Ambiental</h1>
+  <p>Ramal Cariri</p>
+  <form id="formLogin" autocomplete="on">
+    <label class="f">Senha da equipe<input id="senha" type="password" autocomplete="current-password" required></label>
+    <button class="bt larg" type="submit" id="btEntrar">Entrar</button>
+    <div class="erro" id="erroLogin" role="alert"></div>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="telaApp" class="oculto">
+  <header class="topo">
+    <img class="lc" src="logo-consorcio.png" alt="Consórcio de Obras Transparaíba">
+    <div class="tt"><b>Ficha de Campo</b><span>Equipe Ambiental · Ramal Cariri</span></div>
+    <img class="lp" src="logo-pd.png" alt="Paulo Dália Consultoria e Projetos">
+  </header>
+  <div class="estado" id="estado"><span class="pt"></span><span class="sp" id="txtEstado">Conectado</span><button id="btSync" type="button">Enviar agora</button></div>
+
+  <main>
+    <!-- NOVA FICHA -->
+    <section id="vNova">
+      <h2>Nova ficha</h2>
+      <p class="dica" style="margin:-6px 4px 12px">Campos com <span class="ob">*</span> são obrigatórios. Tudo fica salvo no celular enquanto você preenche.</p>
+      <form id="formFicha" novalidate>
+        <div class="card"><h3>1. IDENTIFICAÇÃO</h3><div class="in grade">
+          <label class="f req">Data <span class="ob" aria-hidden="true">*</span><input type="date" name="data" required></label>
+          <label class="f req">Hora <span class="ob" aria-hidden="true">*</span><input type="time" name="hora" required></label>
+          <label class="f req t">Responsável pela vistoria <span class="ob" aria-hidden="true">*</span><input name="responsavel" autocomplete="name" required></label>
+          <label class="f">Folha nº <span class="aux">(se houver ficha em papel)</span><input name="folha" inputmode="numeric"></label>
+          <label class="f req">Cidade <span class="ob" aria-hidden="true">*</span><input name="cidade" required></label>
+          <label class="f">Distrito<input name="distrito"></label>
+          <label class="f">Sítio<input name="sitio"></label>
+          <label class="f">Seção<input name="secao"></label>
+          <label class="f">Trecho<input name="trecho"></label>
+          <label class="f">Estaca inicial<input name="estacaIni"></label>
+          <label class="f">Estaca final<input name="estacaFim"></label>
+          <label class="f">Engenheiro<input name="engenheiro"></label>
+          <label class="f">Mestre de obras<input name="mestre"></label>
+          <label class="f t">Encarregado(s)<input name="encarregados"></label>
+          <label class="f">Efetivo (nº de pessoas)<input name="efetivo" type="number" inputmode="numeric" min="0" step="1"></label>
+          <div class="t"><span class="f" style="font-size:13px;font-weight:600;color:#344054">Clima manhã</span><div class="seg" data-campo="climaManha"></div></div>
+          <div class="t"><span class="f" style="font-size:13px;font-weight:600;color:#344054">Clima tarde</span><div class="seg" data-campo="climaTarde"></div></div>
+          <div class="t"><span class="f" style="font-size:13px;font-weight:600;color:#344054">Atividade da frente de serviço</span><div class="seg" data-campo="atividade"></div></div>
+        </div></div>
+
+        <div class="card"><h3>2. INFRAESTRUTURA TRABALHADA</h3><div class="in">
+          <p class="dica">Toque em todas que se aplicam.</p>
+          <div class="chips" data-multi="infra"></div>
+          <label class="f outro oculto" id="outroInfra">Qual outra infraestrutura?<input name="infraOutro"></label>
+        </div></div>
+
+        <div class="card"><h3>3. SERVIÇOS EXECUTADOS</h3><div class="in">
+          <p class="dica">Toque em todos que se aplicam.</p>
+          <div class="chips" data-multi="servicos"></div>
+          <label class="f outro oculto" id="outroServ">Qual outro serviço?<input name="servOutro"></label>
+        </div></div>
+
+        <div class="card amb"><h3>4. ASPECTOS AMBIENTAIS</h3><div class="in" id="aspectos"></div></div>
+
+        <div class="card"><h3>5. OCORRÊNCIAS / OBSERVAÇÕES</h3><div class="in">
+          <label class="f">Interferências, paralisações, equipamentos, fotos<textarea name="obs"></textarea></label>
+        </div></div>
+
+        <div class="card"><h3>FOTOS DA VISTORIA</h3><div class="in">
+          <label class="btfoto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg>Tirar ou escolher fotos<input id="inFotos" type="file" accept="image/*" multiple></label>
+          <p class="dica" style="margin-top:8px">Até 10 fotos. Elas são reduzidas para enviar mais rápido.</p>
+          <div class="fotos" id="fotos"></div>
+        </div></div>
+
+        <div class="barra-salvar">
+          <button class="bt sec" type="button" id="btLimpar">Limpar</button>
+          <button class="bt verde" type="submit" id="btSalvar">Salvar ficha</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- FICHAS -->
+    <section id="vFichas" class="oculto">
+      <h2>Fichas</h2>
+      <div id="listaPend"></div>
+      <div id="listaFichas"></div>
+      <p style="margin-top:24px"><button class="bt sec larg" type="button" id="btSair">Sair deste celular</button></p>
+    </section>
+
+    <!-- RESUMO -->
+    <section id="vResumo" class="oculto">
+      <h2>Resumo ambiental</h2>
+      <div class="filtro">
+        <label class="f">De<input type="date" id="fDe"></label>
+        <label class="f">Até<input type="date" id="fAte"></label>
+        <button class="bt sec" type="button" id="btAtualizar">Atualizar</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card amb"><h3>NÃO CONFORMIDADES POR ASPECTO</h3><div class="in" style="overflow-x:auto"><table id="tbAsp"></table></div></div>
+      <div class="card"><h3>POR SEMANA DA OBRA</h3><div class="in" style="overflow-x:auto"><table id="tbSem"></table></div></div>
+      <p><button class="bt larg" type="button" id="btExcel">Baixar Excel das fichas</button></p>
+      <p class="dica" id="infoPlan"></p>
+    </section>
+  </main>
+
+  <nav class="abas" aria-label="Seções">
+    <button type="button" data-v="vNova" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>Nova ficha</button>
+    <button type="button" data-v="vFichas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Fichas<span class="bd oculto" id="bdPend"></span></button>
+    <button type="button" data-v="vResumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumo</button>
+  </nav>
+</div>
+
+<div id="dlg" class="dlg oculto" role="dialog" aria-modal="true"><div class="cx"><h4 id="dlgT"></h4><p id="dlgM"></p><div class="acoes"><button class="bt sec" id="dlgNao" type="button">Cancelar</button><button class="bt" id="dlgSim" type="button">OK</button></div></div></div>
+<div id="aviso" class="aviso oculto" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
